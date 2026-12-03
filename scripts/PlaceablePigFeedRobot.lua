@@ -62,6 +62,7 @@ function PlaceablePigFeedRobot.registerSavegameXMLPaths(schema, basePath)
     schema:setXMLSpecializationType("PigFeedRobot")
     schema:register(XMLValueType.STRING, basePath .. ".hopper(?)#group", "Marker crop of the hopper's pig food group")
     schema:register(XMLValueType.FLOAT, basePath .. ".hopper(?)#fillLevel", "Hopper fill level in liters, including feed the robot hasn't dropped yet")
+    schema:register(XMLValueType.FLOAT, basePath .. ".hopper(?)#robotLoad", "Feed of the hopper's group the robot hasn't dropped yet, in liters")
     schema:register(XMLValueType.STRING, basePath .. ".hopper(?)#lastFillType", "Crop last tipped into the hopper (bin look)")
     schema:register(XMLValueType.STRING, basePath .. "#robotSpots", "'visual': the robot's own spots only hold copied bin levels")
     schema:setXMLSpecializationType()
@@ -762,9 +763,15 @@ function PlaceablePigFeedRobot.dropLoad(placeable, spec, amount, node)
             local added = placeable:addFood(farmId, part, group.foodFillType, fillPositionData, nil, nil) or 0
             spec.load[i] = load - part
             if added < part then
-                -- barn full: back into the hopper
-                group.fillLevel = math.min(group.fillLevel + part - added, group.capacity)
-                returned = true
+                -- barn full: back into the hopper as far as it has room; what doesn't fit (the hopper was topped up
+                -- meanwhile) stays on the robot and is dropped later, so no feed is lost
+                local rest = part - added
+                local back = math.min(rest, math.max(group.capacity - group.fillLevel, 0))
+                if back > 0 then
+                    group.fillLevel = group.fillLevel + back
+                    returned = true
+                end
+                spec.load[i] = spec.load[i] + rest - back
             end
         end
     end
@@ -917,8 +924,11 @@ function PlaceablePigFeedRobot:saveToXMLFile(xmlFile, key, usedModNames)
     for i, group in ipairs(spec.groups) do
         local hopperKey = string.format("%s.hopper(%d)", key, i - 1)
         xmlFile:setString(hopperKey .. "#group", group.hopper.marker)
-        -- feed the robot hasn't dropped yet is saved back in its hopper
-        xmlFile:setFloat(hopperKey .. "#fillLevel", group.fillLevel + (spec.load[i] or 0))
+        -- #fillLevel holds the hopper and the feed the robot hasn't dropped yet (what older versions read),
+        -- #robotLoad the robot's part, so loading can give each its own back
+        local load = spec.load[i] or 0
+        xmlFile:setFloat(hopperKey .. "#fillLevel", group.fillLevel + load)
+        xmlFile:setFloat(hopperKey .. "#robotLoad", load)
         local fillTypeName = group.lastFillType ~= nil and g_fillTypeManager:getFillTypeNameByIndex(group.lastFillType) or nil
         if fillTypeName ~= nil then
             xmlFile:setString(hopperKey .. "#lastFillType", fillTypeName)
@@ -942,11 +952,15 @@ function PlaceablePigFeedRobot:loadFromXMLFile(xmlFile, key)
         end
 
         local marker = xmlFile:getString(hopperKey .. "#group")
-        local fillLevel = xmlFile:getFloat(hopperKey .. "#fillLevel") or 0
+        local fillLevel = math.max(xmlFile:getFloat(hopperKey .. "#fillLevel") or 0, 0)
+        -- missing in savegames of 1.0.0.16 and older: their #fillLevel holds hopper and robot load together
+        local robotLoad = math.max(xmlFile:getFloat(hopperKey .. "#robotLoad") or 0, 0)
         local fillTypeName = xmlFile:getString(hopperKey .. "#lastFillType")
-        for _, group in ipairs(spec.groups) do
+        for g, group in ipairs(spec.groups) do
             if group.hopper.marker == marker then
-                group.fillLevel = math.min(math.max(fillLevel, 0), group.capacity)
+                -- what doesn't go into the hopper goes back on the robot: nothing saved is lost
+                group.fillLevel = math.min(math.max(fillLevel - robotLoad, 0), group.capacity)
+                spec.load[g] = fillLevel - group.fillLevel
                 local fillTypeIndex = fillTypeName ~= nil and g_fillTypeManager:getFillTypeIndexByName(fillTypeName) or nil
                 if fillTypeIndex ~= nil and group.fillTypeSet[fillTypeIndex] then
                     group.lastFillType = fillTypeIndex
@@ -955,6 +969,19 @@ function PlaceablePigFeedRobot:loadFromXMLFile(xmlFile, key)
         end
         i = i + 1
     end
+
+    -- the robot's load read back starts a new load: dropped on its next round, or into the barn later
+    spec.loadTotal = 0
+    for g in ipairs(spec.groups) do
+        if (spec.load[g] or 0) < 0.001 then
+            spec.load[g] = 0
+        end
+        spec.loadTotal = spec.loadTotal + spec.load[g]
+    end
+    spec.loadAtStart = spec.loadTotal
+    spec.loadAge = 0
+    spec.robotSeenFeeding = false
+    spec.robotLeftPause = false
 end
 
 -- Multiplayer: clients get the hopper levels (info box, bins, warnings) and the crop last tipped (bin look)

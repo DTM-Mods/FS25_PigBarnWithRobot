@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <modDesc descVersion="116" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://validation.gdn.giants-software.com/xml/fs25/modDesc.xsd">
     <author>DTM Mods, Fennell</author>
-    <version>1.0.0.16</version>
+    <version>1.0.0.17</version>
     <title>
         <en>Pig Barn With Feeding Robot (GEA)</en>
     </title>
@@ -42,9 +42,9 @@ Base feed silo: 1,000,000 l
 Robot mixer: 30,000 l
 Automatic water supply
 
-Changelog 1.0.0.16:
-- Description in GIANTS' ModHub layout (category, price, upkeep or hotkeys at the top).
-- New mod icon in the ModHub standard.]]></en>
+Changelog 1.0.0.17:
+- Fixed: feed the robot was still carrying was lost on saving and loading when its hopper had been refilled. The savegame now keeps the robot's load on its own, and older savegames put what doesn't fit into the hopper back on the robot.
+- Fixed: feed the barn doesn't take (feed alley full) is no longer deleted when its hopper was topped up meanwhile; what doesn't fit back into the hopper stays on the robot and is fed later.]]></en>
         <de><![CDATA[Kategorie: Tiergehege
 Preis: 800.000 €
 Monatliche Unterhaltskosten: 700 €
@@ -81,9 +81,9 @@ Grundfuttersilo: 1.000.000 l
 Robotermischer: 30.000 l
 Automatische Wasserversorgung
 
-Changelog 1.0.0.16:
-- Beschreibung im ModHub-Aufbau von GIANTS (Kategorie, Preis, Unterhalt bzw. Tasten oben).
-- Neues Mod-Icon im ModHub-Standard.]]></de>
+Changelog 1.0.0.17:
+- Behoben: Futter, das der Roboter noch geladen hatte, ging beim Speichern und Laden verloren, wenn sein Behälter inzwischen nachgefüllt war. Der Spielstand speichert die Ladung des Roboters jetzt getrennt, und bei älteren Spielständen kommt, was nicht in den Behälter passt, zurück auf den Roboter.
+- Behoben: Futter, das der Stall nicht annimmt (Futtergang voll), wird nicht mehr gelöscht, wenn sein Behälter inzwischen aufgefüllt war; was nicht zurück in den Behälter passt, bleibt auf dem Roboter und wird später verfüttert.]]></de>
     </description>
 
     <iconFilename>icon_pigBarnRobot.dds</iconFilename>

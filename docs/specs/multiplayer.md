@@ -13,3 +13,5 @@ the warnings. Feeding only runs on the server (see FEED-001).
 - **MP-011** A client that reads the flag set takes the new levels, updates its bins and checks the warnings; with
   the flag clear it changes nothing.
 - **MP-012** Only the server writes these updates and only clients read them.
+- **MP-013** The robot's load isn't sent: only the server drops it, so the stream holds the hopper levels and crops
+  only, also while the robot carries feed it kept (FEED-041) or got back from the savegame (SAVE-013).

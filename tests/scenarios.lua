@@ -772,7 +772,7 @@ runArea(3, function()
     p.robot.feedingFactor = 1.7
     P.updateLoad(p, s, 16)
     check(near(sumFood(p), 1500) and s.loadTotal == 0, "FEED-010 the factor is held at 1")
-    check(near(g[GRAIN].fillLevel, 100000 - 375), "FEED-013 nothing returns while the alley takes it all")
+    check(near(g[GRAIN].fillLevel, 100000 - 375), "FEED-040 nothing returns while the alley takes it all")
 
     -- FEED-015 spline done
     resetWorld()
@@ -814,7 +814,21 @@ runArea(3, function()
     P.updateLoad(p, spec(p), 16)
     check(#p.foodCalls > 0 and p.foodCalls[1].fpd == nil, "FEED-011 without a robot node the game's place")
 
-    -- FEED-013 the alley is full
+    -- FEED-040 FEED-041 the alley is full
+    local function sumAdded(barn)
+        local t = 0
+        for _, c in ipairs(barn.foodCalls) do
+            t = t + (c.added or 0)
+        end
+        return t
+    end
+    local function feedEverywhere(barn)
+        local t = spec(barn).loadTotal + sumAdded(barn)
+        for _, gr in ipairs(spec(barn).groups) do
+            t = t + gr.fillLevel
+        end
+        return t
+    end
     resetWorld()
     p = placed()
     g = spec(p).groups
@@ -827,14 +841,54 @@ runArea(3, function()
     p.alleyRoom = 0
     p.dirtyCount = 0
     g[ROOT].fillLevel = 119990 -- refilled meanwhile
+    local before = feedEverywhere(p)
     p.robot.feedingFactor = 1
     P.updateLoad(p, s, 16)
-    check(near(g[GRAIN].fillLevel, 100000), "FEED-013 what the alley doesn't take goes back into its hopper")
-    check(g[ROOT].fillLevel == 120000, "FEED-013 a return fills the hopper at most to its capacity")
-    check(p.dirtyCount == 1 and p.robot.unloadingSpots[3].fillLevel == 100000 and s.loadTotal == 0,
-        "FEED-013 a return marks the levels for sending and updates the bins")
+    check(near(g[GRAIN].fillLevel, 100000), "FEED-040 what the alley doesn't take goes back into its hopper")
+    check(g[ROOT].fillLevel == 120000, "FEED-040 a return fills the hopper at most to its capacity")
+    check(p.dirtyCount == 1 and p.robot.unloadingSpots[3].fillLevel == 100000,
+        "FEED-040 a return marks the levels for sending and updates the bins")
     check(p.robot.unloadingSpots[4].fillLevel == 100000 and p.robot.unloadingSpots[1].fillLevel == 100000
         and p.robot.unloadingSpots[2].fillLevel == 120000, "BIN-002 a return from the feed alley updates all bins")
+    check(near(s.load[ROOT], 65) and near(s.loadTotal, 65) and s.load[GRAIN] == 0,
+        "FEED-041 what doesn't fit back into the topped-up hopper stays on the robot")
+    check(near(feedEverywhere(p), before), "FEED-041 no feed is lost when the barn and the hopper are full")
+    p.alleyRoom = 1000
+    P.updateLoad(p, s, 16)
+    check(near(sumAdded(p), 65) and s.loadTotal == 0 and g[ROOT].fillLevel == 120000
+        and p.foodCalls[#p.foodCalls].fillType == FT.POTATO and p.foodCalls[#p.foodCalls].fpd.node == p.robot.doorNode,
+        "FEED-041 FEED-010 the kept feed is dropped again once the alley has room")
+
+    -- FEED-041 every hopper full: everything stays on the robot, nothing is marked, the next hour drops it first
+    resetWorld()
+    p = placed()
+    g = spec(p).groups
+    for _, gr in ipairs(g) do
+        gr.fillLevel = gr.capacity
+    end
+    P.feedFromHoppers(p)
+    s = spec(p)
+    for _, gr in ipairs(g) do
+        gr.fillLevel = gr.capacity -- topped up meanwhile
+    end
+    p.alleyRoom = 0
+    p.dirtyCount = 0
+    local spotsBefore = #p.robot.spotUpdates
+    p.robot.feedingFactor = 0.5
+    P.updateLoad(p, s, 16)
+    p.robot.feedingFactor = 0
+    P.updateLoad(p, s, 16)
+    check(near(s.loadTotal, 1500) and near(s.load[SILO], 750) and near(s.load[ROOT], 75)
+        and #p.foodCalls > 0 and sumAdded(p) == 0, "FEED-041 feed nobody takes stays on the robot, all of it")
+    check(p.dirtyCount == 0 and #p.robot.spotUpdates == spotsBefore and g[GRAIN].fillLevel == g[GRAIN].capacity,
+        "FEED-041 nothing is marked for sending when the hopper levels didn't change")
+    p.robot.stateIndex = p.robot.state.PAUSED -- round over
+    p.alleyRoom = 1500
+    p.freeFood = 0
+    local calls = #p.foodCalls
+    P.feedFromHoppers(p)
+    check(near(sumAdded(p), 1500) and s.loadTotal == 0 and #p.foodCalls == calls + 4
+        and p.foodCalls[calls + 1].fpd == nil, "FEED-041 FEED-018 the kept load goes into the barn first at the next hour")
     resetWorld()
     p = placed()
     g = spec(p).groups
@@ -849,7 +903,7 @@ runArea(3, function()
     for _, gr in ipairs(g) do
         back = back + gr.fillLevel
     end
-    check(near(sumFood(p) - 0, 1500) and near(back, 400000 - 1000), "FEED-013 only what the alley didn't take returns")
+    check(near(sumFood(p) - 0, 1500) and near(back, 400000 - 1000), "FEED-040 only what the alley didn't take returns")
     resetWorld()
     p = placed()
     g = spec(p).groups
@@ -861,7 +915,7 @@ runArea(3, function()
     p.robot.feedingFactor = 1
     P.updateLoad(p, spec(p), 16)
     check(near(g[GRAIN].fillLevel, 100000) and near(g[SILO].fillLevel, 100000) and spec(p).loadTotal == 0,
-        "FEED-013 a barn that reports nothing about what it took counts as having taken nothing")
+        "FEED-040 a barn that reports nothing about what it took counts as having taken nothing")
 
     -- FEED-014
     resetWorld()
@@ -1519,6 +1573,8 @@ runArea(6, function()
         and v[K .. "3)#group"] == "POTATO" and v[K .. "4)#group"] == nil, "SAVE-001 one entry per hopper with its marker")
     check(v[K .. "0)#fillLevel"] == 1050 and v[K .. "1)#fillLevel"] == 2000.5 and v[K .. "2)#fillLevel"] == 7
         and v[K .. "3)#fillLevel"] == 30, "SAVE-001 the level includes the feed the robot hasn't dropped")
+    check(v[K .. "0)#robotLoad"] == 50 and v[K .. "1)#robotLoad"] == 0 and v[K .. "2)#robotLoad"] == 7
+        and v[K .. "3)#robotLoad"] == 0, "SAVE-004 the robot's undropped load is saved per hopper")
     check(v[K .. "1)#lastFillType"] == "BARLEY" and v[K .. "0)#lastFillType"] == nil,
         "SAVE-001 the crop last tipped, left out when none")
     check(v["pl.pigFeedRobot#robotSpots"] == "visual", "SAVE-002 robotSpots='visual' is saved")
@@ -1538,7 +1594,8 @@ runArea(6, function()
     check(reg[1][1] == "type" and reg[1][2] == "PigFeedRobot" and reg[#reg][1] == "type" and reg[#reg][2] == nil,
         "SAVE-003 the paths are registered under PigFeedRobot")
     check(paths["B.hopper(?)#group"] == "STRING" and paths["B.hopper(?)#fillLevel"] == "FLOAT"
-        and paths["B.hopper(?)#lastFillType"] == "STRING" and paths["B#robotSpots"] == "STRING" and count(paths) == 4,
+        and paths["B.hopper(?)#lastFillType"] == "STRING" and paths["B#robotSpots"] == "STRING"
+        and paths["B.hopper(?)#robotLoad"] == "FLOAT" and count(paths) == 5,
         "SAVE-003 every saved path is registered with its type")
 
     -- loading
@@ -1556,7 +1613,10 @@ runArea(6, function()
     g = spec(p).groups
     check(g[GRAIN].fillLevel == 4000, "SAVE-010 entries are matched by marker, whatever their order")
     check(g[SILO].fillLevel == 0 and g[ROOT].fillLevel == 120000 and g[PROTEIN].fillLevel == 0,
-        "SAVE-011 levels are held between 0 and the capacity, missing is 0")
+        "SAVE-013 SAVE-014 levels are held between 0 and the capacity, missing or negative is 0")
+    check(spec(p).load[ROOT] == 380000 and spec(p).loadTotal == 380000 and spec(p).load[SILO] == 0
+        and spec(p).load[GRAIN] == 0 and spec(p).load[PROTEIN] == 0,
+        "SAVE-014 an old savegame: what is above the hopper's capacity goes back on the robot")
     check(g[ROOT].lastFillType == FT.SUGARBEET and g[PROTEIN].lastFillType == FT.CANOLA,
         "SAVE-012 a known crop of the group is kept")
     check(g[GRAIN].lastFillType == nil and g[SILO].lastFillType == nil,
@@ -1579,7 +1639,54 @@ runArea(6, function()
     local q = makeBarn()
     P.loadFromXMLFile(q, x, "r")
     check(spec(q).groups[GRAIN].fillLevel == 321 and spec(q).groups[GRAIN].lastFillType == FT.WHEAT
-        and spec(q).robotStockMoved == true, "SAVE-001 SAVE-010 what is saved is read back")
+        and spec(q).robotStockMoved == true and spec(q).loadTotal == 0, "SAVE-001 SAVE-010 what is saved is read back")
+
+    -- round trip while the robot carries feed and the hopper was refilled to full meanwhile
+    resetWorld()
+    p = placed()
+    g = spec(p).groups
+    for _, gr in ipairs(g) do
+        gr.fillLevel = 100000
+    end
+    P.feedFromHoppers(p) -- the robot carries 750 / 375 / 300 / 75
+    g[GRAIN].fillLevel = g[GRAIN].capacity
+    g[SILO].fillLevel = 2000
+    x = newXML()
+    P.saveToXMLFile(p, x, "r")
+    q = makeBarn()
+    P.loadFromXMLFile(q, x, "r")
+    local sq = spec(q)
+    check(sq.groups[GRAIN].fillLevel == g[GRAIN].capacity and near(sq.load[GRAIN], 375)
+        and sq.groups[SILO].fillLevel == 2000 and near(sq.load[SILO], 750) and near(sq.groups[ROOT].fillLevel, 99925)
+        and near(sq.load[ROOT], 75) and near(sq.load[PROTEIN], 300),
+        "SAVE-013 a refilled hopper and the robot's load both come back")
+    check(near(sq.loadTotal, 1500) and near(sq.loadAtStart, 1500) and sq.loadAge == 0 and sq.robotSeenFeeding == false
+        and sq.robotLeftPause == false, "SAVE-015 the load read back starts a new load")
+    P.onFinalizePlacement(q)
+    P.updateLoad(q, sq, 16)
+    check(#q.foodCalls == 0 and near(sq.loadTotal, 1500), "SAVE-015 the load read back isn't dropped at once")
+    P.updateLoad(q, sq, P.LOAD_TIMEOUT)
+    check(near(sumFood(q), 1500) and sq.loadTotal == 0 and q.foodCalls[1].fpd == nil,
+        "SAVE-015 FEED-016 the load read back goes into the barn after 5 minutes")
+
+    -- new format: odd values lose nothing either
+    resetWorld()
+    p = makeBarn()
+    P.loadFromXMLFile(p, newXML({
+        ["k#robotSpots"] = "visual",
+        ["k.hopper(0)#group"] = "MAIZE", ["k.hopper(0)#fillLevel"] = 1000, ["k.hopper(0)#robotLoad"] = 1500,
+        ["k.hopper(1)#group"] = "POTATO", ["k.hopper(1)#fillLevel"] = 130000, ["k.hopper(1)#robotLoad"] = 5000,
+        ["k.hopper(2)#group"] = "WHEAT", ["k.hopper(2)#fillLevel"] = 600, ["k.hopper(2)#robotLoad"] = -3,
+        ["k.hopper(3)#group"] = "SOYBEAN", ["k.hopper(3)#fillLevel"] = 10.0005, ["k.hopper(3)#robotLoad"] = 0.0005,
+    }), "k")
+    g = spec(p).groups
+    s = spec(p)
+    check(g[SILO].fillLevel == 0 and s.load[SILO] == 1000, "SAVE-013 a load above the level: all of it on the robot")
+    check(g[ROOT].fillLevel == 120000 and s.load[ROOT] == 10000,
+        "SAVE-013 above the capacity: the rest goes on the robot with its load")
+    check(g[GRAIN].fillLevel == 600 and s.load[GRAIN] == 0, "SAVE-013 a negative robotLoad counts as 0")
+    check(near(g[PROTEIN].fillLevel, 10) and s.load[PROTEIN] == 0 and s.loadTotal == 11000,
+        "SAVE-015 a remainder under 0.001 l counts as 0")
 
     -- SAVE-020 older versions
     resetWorld()
@@ -1642,6 +1749,25 @@ runArea(7, function()
     check(#o == 8 and o[1][1] == "f32" and o[1][2] == 11 and o[2][1] == "uint" and o[2][2] == 0 and o[2][3] == 8
         and o[3][2] == 22 and o[4][2] == FT.BARLEY and o[5][2] == 33 and o[6][2] == 0 and o[7][2] == 44
         and o[8][2] == FT.SUGARBEET, "MP-001 per hopper the level (float32) and the crop last tipped (0 for none)")
+
+    -- the robot carries feed (loaded this hour, and kept from a full barn): still only the hoppers are sent
+    for _, gr in ipairs(g) do
+        gr.fillLevel = 100000
+    end
+    P.feedFromHoppers(p)
+    p.alleyRoom = 0
+    g[ROOT].fillLevel = g[ROOT].capacity
+    p.robot.feedingFactor = 1
+    P.updateLoad(p, spec(p), 16)
+    STREAM_OUT = {}
+    P.onWriteStream(p, 1, {})
+    o = STREAM_OUT
+    check(spec(p).loadTotal > 0 and near(spec(p).load[ROOT], 75) and #o == 8 and o[1][2] == g[SILO].fillLevel
+        and o[3][2] == g[GRAIN].fillLevel and o[5][2] == g[PROTEIN].fillLevel and o[7][2] == g[ROOT].fillLevel,
+        "MP-013 the stream holds the hopper levels only, not the robot's load")
+    STREAM_OUT = {}
+    P.onWriteUpdateStream(p, 1, {getIsServer = function() return false end}, 8)
+    check(#STREAM_OUT == 9 and STREAM_OUT[8][2] == g[ROOT].fillLevel, "MP-013 an update holds no load either")
 
     resetWorld()
     local q = placed({isServer = false})

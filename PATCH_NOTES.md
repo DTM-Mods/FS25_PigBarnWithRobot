@@ -1,5 +1,10 @@
 # Patch notes
 
+## 1.0.0.17
+
+- Fixed: feed the robot was still carrying was lost on saving and loading when its hopper had been refilled. The savegame now keeps the robot's load on its own (`robotLoad`), and older savegames put what doesn't fit into the hopper back on the robot.
+- Fixed: feed the barn doesn't take (feed alley full) is no longer deleted when its hopper was topped up meanwhile; what doesn't fit back into the hopper stays on the robot and is fed later.
+
 ## 1.0.0.16
 
 - Description in GIANTS' ModHub layout (category, price, upkeep or hotkeys at the top).

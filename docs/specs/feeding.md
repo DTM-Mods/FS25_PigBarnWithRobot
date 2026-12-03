@@ -26,9 +26,8 @@ A group that runs empty only stops its own share.
   robot node without one), over 1 x 1 m, for the barn's owner farm.
 - **FEED-012** Each drop is shared over the groups in proportion to what is left of each group's load, and goes into
   the barn as that group's food fill type.
-- **FEED-013** What the feed alley doesn't take (full) goes back into its hopper, at most up to the hopper's
-  capacity; the server then marks the levels for sending and updates the bins. When the barn reports nothing
-  about what it took, it counts as having taken nothing.
+- ~~**FEED-013**~~ Retired in 1.0.0.17, replaced by FEED-040 and FEED-041 (what didn't fit back into a full hopper
+  was deleted).
 - **FEED-014** A load remainder under 0.001 l counts as 0.
 - **FEED-015** When the feeding spline is done (the factor is back to 0 after it was above 0), the rest of the load
   is dropped at the door.
@@ -59,3 +58,12 @@ A group that runs empty only stops its own share.
   and runs the barn's hourly update itself, once.
 - **FEED-033** The watchdog's first frame brings the bins up to date; every frame it drops the robot's load (see
   FEED-010) and retries a pending robot start (see FEED-021).
+
+## Feed the barn doesn't take
+- **FEED-040** What the feed alley doesn't take (full) goes back into its hopper as far as the hopper has room, up
+  to its capacity; when anything went back, the server marks the levels for sending and updates the bins. When the
+  barn reports nothing about what it took, it counts as having taken nothing.
+- **FEED-041** What doesn't fit back into its hopper (it was topped up meanwhile) stays on the robot as that group's
+  load, so no feed is lost: it is dropped again with the rest of the load (FEED-010, FEED-015, FEED-016), goes into
+  the barn first at the next hour (FEED-018) and is saved with the barn (SAVE-004). Nothing is marked for sending
+  for it, because the hopper levels didn't change.
