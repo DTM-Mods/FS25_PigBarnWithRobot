@@ -116,9 +116,11 @@ local function makeBarn(opts)
 
     local triggers = {}
     local skip = opts.skipTriggers or {}
+    -- the silo's trigger sits two levels down, the others right under the root (HOP-020: anywhere under the root)
+    local siloGroup = newNode("siloOutside", newNode("robotYard", root))
     for _, name in ipairs(TRIGGER_NAMES) do
         if not skip[name] then
-            local node = newNode(name, root)
+            local node = newNode(name, name == "exactFillRootNodeMineralFeedGround" and siloGroup or root)
             local obj = {target = robot, exactFillRootNode = node, fillTypes = {[FT.FORAGE] = true},
                          fillTypeConversions = {{from = FT.FORAGE}}}
             obj.setTarget = function(self, t) self.target = t end
@@ -498,6 +500,8 @@ runArea(2, function()
     local t = infoTexts(p)
     check(#t == 5 and t[2].title == "Feed alley lasts" and t[3].title == "Straw lasts",
         "INFO-001 a barn without hoppers lists no hopper lines")
+    check(infoByTitle(t)["Pigs eat"] == "0 l / month" and infoByTitle(t)["Feed alley lasts"] == "5,000 l (-)",
+        "INFO-005 INFO-002 a barn without hoppers: the pigs eat 0 l / month, the feed alley shows no time")
 
     -- HOP-006 titles
     resetWorld()
@@ -591,7 +595,7 @@ runArea(2, function()
     -- HOP-020 .. HOP-023 triggers
     resetWorld()
     p = makeBarn()
-    check(#p.robot.infos == 2, "HOP-022 (setup) the robot has its own ingredient lines")
+    check(#p.robot.infos == 2, "(setup) the robot has its own ingredient lines")
     P.onFinalizePlacement(p)
     g = spec(p).groups
     local tr = p.triggers
@@ -604,7 +608,7 @@ runArea(2, function()
     check(pointed("exactFillRootNodeSilage", g[PROTEIN]) and pointed("exactFillRootNodeSilageGround", g[PROTEIN])
         and pointed("exactFillRootNodeStraw", g[ROOT]) and pointed("exactFillRootNodeStrawGround", g[ROOT])
         and pointed("exactFillRootNodeMineralFeedGround", g[SILO]),
-        "HOP-020 every bin and silo trigger points at its hopper")
+        "HOP-020 every bin and silo trigger points at its hopper, also one deeper under the barn's root")
     check(p.alley.target == "barn" and p.alley.fillTypes[FT.PIGFOOD] == true,
         "HOP-020 a trigger that points elsewhere stays as it is")
     check(#p.robot.infos == 0, "HOP-022 the robot's own ingredient lines are removed")
@@ -846,6 +850,18 @@ runArea(3, function()
         back = back + gr.fillLevel
     end
     check(near(sumFood(p) - 0, 1500) and near(back, 400000 - 1000), "FEED-013 only what the alley didn't take returns")
+    resetWorld()
+    p = placed()
+    g = spec(p).groups
+    for _, gr in ipairs(g) do
+        gr.fillLevel = 100000
+    end
+    P.feedFromHoppers(p)
+    p.addFood = function(self, farmId, amount) table.insert(self.foodCalls, {amount = amount}) end -- reports nothing
+    p.robot.feedingFactor = 1
+    P.updateLoad(p, spec(p), 16)
+    check(near(g[GRAIN].fillLevel, 100000) and near(g[SILO].fillLevel, 100000) and spec(p).loadTotal == 0,
+        "FEED-013 a barn that reports nothing about what it took counts as having taken nothing")
 
     -- FEED-014
     resetWorld()
@@ -953,6 +969,52 @@ runArea(3, function()
     check(p.foodCalls[before + 1] ~= nil and p.foodCalls[before + 1].amount == 100,
         "FEED-018 a LOADING robot counts as idle: the old load goes in first")
 
+    -- FEED-019 a new load starts fresh
+    resetWorld()
+    p = placed({robot = {noStart = true}}) -- the robot stays PAUSED
+    for _, gr in ipairs(spec(p).groups) do
+        gr.fillLevel = 100000
+    end
+    P.feedFromHoppers(p)
+    s = spec(p)
+    P.updateLoad(p, s, 299000) -- almost 5 minutes old
+    P.feedFromHoppers(p) -- the old load goes in, a new one starts
+    check(near(sumFood(p), 1500) and near(s.loadTotal, 1500) and s.loadAge == 0,
+        "FEED-019 (setup) the next hour put the old load in and started a new one")
+    P.updateLoad(p, s, 2000)
+    check(near(sumFood(p), 1500) and near(s.loadTotal, 1500),
+        "FEED-019 a new load's 5-minute clock starts at 0")
+
+    resetWorld()
+    p = placed()
+    for _, gr in ipairs(spec(p).groups) do
+        gr.fillLevel = 100000
+    end
+    P.feedFromHoppers(p)
+    s = spec(p)
+    p.robot.feedingFactor = 0.5
+    P.updateLoad(p, s, 16)
+    p.robot.feedingFactor = 0
+    P.updateLoad(p, s, 16) -- spline done: the rest at the door
+    p.robot.stateIndex = p.robot.state.PAUSED
+    P.feedFromHoppers(p) -- next hour: a new load, the robot starts again
+    P.updateLoad(p, s, 16) -- on its way to the bins, not feeding yet
+    check(near(sumFood(p), 1500) and near(s.loadTotal, 1500),
+        "FEED-019 a new load waits for the feeding spline again, whatever the last round did")
+
+    resetWorld()
+    p = placed({robot = {stateIndex = 4}}) -- already on its round, nothing on board
+    for _, gr in ipairs(spec(p).groups) do
+        gr.fillLevel = 100000
+    end
+    P.feedFromHoppers(p)
+    s = spec(p)
+    check(near(s.loadTotal, 1500) and p.robot.started == 0, "FEED-019 (setup) a new load on a robot on its round")
+    p.robot.stateIndex = p.robot.state.PAUSED
+    P.updateLoad(p, s, 16)
+    check(near(sumFood(p), 1500) and p.foodCalls[1].fpd == nil and s.loadTotal == 0,
+        "FEED-019 a robot that was on its round counts as having left PAUSED: its round's end drops the load")
+
     -- FEED-020 .. FEED-022 starting the robot
     resetWorld()
     p = placed()
@@ -1048,7 +1110,7 @@ runArea(3, function()
     resetWorld()
     p = placed()
     s = spec(p)
-    check(s.lastHourKey == 10 * 24 + 5, "FEED-031 the hour key is day x 24 + hour")
+    check(s.lastHourKey == 10 * 24 + 5, "FEED-031 the hour key is day x 24 + hour, recorded at placement")
     g_currentMission.environment.currentMonotonicDay = 11
     g_currentMission.environment.currentHour = 7
     P.onHourChanged(p, 7)
@@ -1162,6 +1224,16 @@ runArea(4, function()
     p.getFoodLitersPerHour = nil
     m = infoByTitle(infoTexts(p))
     check(m["Grain"] == "500 l (-)", "INFO-007 no food function: a rate of 0")
+
+    -- INFO-005 a mixture share no hopper takes isn't counted
+    resetWorld({ingredients = {
+        {fillTypes = {FT.MAIZE, FT.SORGHUM}, weight = 0.5},
+        {fillTypes = {FT.WHEAT, FT.BARLEY}, weight = 0.25},
+        {fillTypes = {FT.SOYBEAN, FT.CANOLA, FT.SUNFLOWER}, weight = 0.2},
+        {fillTypes = {FT.SUGARBEET}, weight = 0.05}}})
+    p = placed()
+    check(#spec(p).groups == 3 and infoByTitle(infoTexts(p))["Pigs eat"] == "22,800 l / month",
+        "INFO-005 the pigs eat the hopper groups' rates together: " .. tostring(infoByTitle(infoTexts(p))["Pigs eat"]))
 
     -- INFO-010 liters
     resetWorld()
@@ -1305,6 +1377,15 @@ runArea(5, function()
     check(spots[4].fillLevel == math.floor(g[SILO].fillLevel) and spots[4].fillLevel > 0,
         "BIN-002 the hourly feeding updates all bins")
 
+    -- BIN-003 a client draws the bins at placement
+    resetWorld()
+    p = makeBarn({isServer = false})
+    spec(p).groups[GRAIN].fillLevel = 2500
+    spec(p).groups[SILO].fillLevel = 800.7
+    P.onFinalizePlacement(p)
+    check(p.robot.unloadingSpots[3].fillLevel == 2500 and p.robot.unloadingSpots[4].fillLevel == 800
+        and #UPDATEABLES == 0, "BIN-003 a client brings the bins up to date when the barn is placed")
+
     -- BIN-010 robot draws or the barn draws
     resetWorld()
     p = makeBarn({isServer = false, hiddenPlanes = {fillVolumeHay = true}})
@@ -1352,7 +1433,7 @@ runArea(5, function()
     P.updateBinVisuals(p, spec(p))
     check(#FILL_PLANE_CALLS == 0 and #SHADER_CALLS == 0 and g[GRAIN].binMode == nil
         and p.robot.unloadingSpots[3].fillLevel == 2000,
-        "BIN-010 a dedicated server copies the levels but draws nothing")
+        "BIN-010 BIN-020 a dedicated server copies the levels but draws nothing, no crop look either")
 
     -- BIN-012 missing fill plane
     resetWorld()

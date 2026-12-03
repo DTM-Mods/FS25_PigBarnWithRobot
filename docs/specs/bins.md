@@ -8,6 +8,8 @@ robot never feeds from the copied levels (see FEED-007).
   capacity, and the robot redraws that spot when the level changed.
 - **BIN-002** A tip only updates its own hopper's bin; the hourly feeding, a return from the feed alley and new
   levels from the server update all bins.
+- **BIN-003** On a client the bins are brought up to date as soon as the barn is placed; on the server the
+  watchdog's first frame does it (see FEED-033).
 
 ## Drawing the bins
 - **BIN-010** On a machine that draws (not a dedicated server), the first time a bin holds something the script
@@ -21,7 +23,7 @@ robot never feeds from the copied levels (see FEED-007).
 - **BIN-013** The silo has no fill volume, so nothing is drawn for it.
 
 ## Crop look
-- **BIN-020** A bin shows the crop last tipped into it: every shape under its fill volume node, and the spot's own
+- **BIN-020** On a machine that draws, a bin shows the crop last tipped into it: every shape under its fill volume node, and the spot's own
   fill volume shape, that has the shader parameter `fillTypeId` gets that crop's texture array index minus 1.
 - **BIN-021** The crop is set again whenever the level changed or another crop was tipped; nothing changes while no
   crop has been tipped or the crop has no texture.

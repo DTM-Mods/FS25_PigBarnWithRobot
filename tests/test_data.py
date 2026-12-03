@@ -347,6 +347,11 @@ def test_store():
     check(len(toa) == 2 and [a.attrib for a in toa] == [a.attrib for a in ai],
           "STORE-022 two tip occlusion areas, the same as the AI update areas")
     check(len(BARN.findall("indoorAreas/indoorArea")) == 7, "STORE-022 seven indoor areas")
+    raw = read("placeables/pigBarnRobot.xml")
+    indoor = re.search(r"<indoorAreas>(.*?)</indoorAreas>", raw, re.S).group(1)
+    path_part = indoor.split("<!-- robot path -->")
+    check(len(path_part) == 2 and path_part[1].count("<indoorArea ") == 5 and path_part[0].count("<indoorArea ") == 2,
+          "STORE-022 five of the indoor areas are along the robot's path")
 
     objs = BARN.findall("animatedObjects/animatedObject")
     check([o.get("saveId") for o in objs] == ["milk", "rollingDoor1", "rollingDoor2", "door2", "door3", "door4",
@@ -358,6 +363,14 @@ def test_store():
     dep = objs[-1].find("dependency")
     check(dep is not None and dep.get("animatedObjectIndex") == "6" and dep.get("minTime") == "0"
           and dep.get("maxTime") == "0", "STORE-030 the sliding door depends on animated object 6 at time 0")
+
+    parts = BARN.findall("dynamicallyLoadedParts/dynamicallyLoadedPart")
+    check([(p.get("node"), p.get("linkNode"), p.get("filename")) for p in parts] ==
+          [("0", "lightSwitch", "$data/shared/assets/lights/terraLed/switch.i3d"),
+           ("0", "control", "$data/placeables/rudolfHormann/controlPanel/controlPanel.i3d")]
+          and [(o.get("node"), o.get("rotationActive")) for o in parts[1].findall("objectChange")] ==
+          [("0|0", "0 -120 0"), ("0|1", "0 120 0")] and not parts[0].findall("objectChange"),
+          "STORE-035 the light switch at lightSwitch, the control panel at control with its parts turned -120 and 120")
 
     lights = BARN.find("lights")
     groups = lights.findall("group")
@@ -511,6 +524,9 @@ def test_robot():
                   ("WHEAT", 500000, ["exactFillRootNodeHay", "exactFillRootNodeHayGround"], "fillVolumeHay"),
                   ("MAIZE", 1000000, ["exactFillRootNodeMineralFeedGround"], None)],
           "ROBOT-010 the four unloading spots in order")
+    check([s.get("markerNode") for s in spots] == ["iconSilageDecal", "iconStrawDecal", "iconHayDecal",
+                                                    "iconMineralFeedDecal"],
+          "ROBOT-012 each spot's marker is its bunker sign decal, in spot order")
     check(len(HOPPERS) == 4, "ROBOT-011 the script has four hoppers")
     for h in HOPPERS:
         s = got[h["spotIndex"] - 1] if 1 <= h["spotIndex"] <= len(got) else (None, None, [], None)

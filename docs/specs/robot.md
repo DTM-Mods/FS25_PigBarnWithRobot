@@ -21,6 +21,8 @@ triggers at its own storage (see HOP-020), so the robot's own spot storage only 
   trigger `exactFillRootNodeMineralFeedGround`, no fill volume).
 - **ROBOT-011** The spots agree with the script's hopper table: the same marker crop, capacity, spot number, trigger
   name prefix and fill volume node for each hopper (see HOP-001).
+- **ROBOT-012** Each spot's marker is its bunker sign decal, in spot order: `iconSilageDecal`, `iconStrawDecal`,
+  `iconHayDecal` and `iconMineralFeedDecal`.
 
 ## The round
 - **ROBOT-020** The robot's state machine goes LOADING to PAUSED, then on a start PAUSED, RESET, to the protein bin,

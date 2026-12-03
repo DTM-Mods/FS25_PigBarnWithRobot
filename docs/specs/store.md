@@ -27,7 +27,7 @@ model is the base game's big Hörmann cow barn.
   areas.
 - **STORE-021** Placing it levels four areas to dirt (max slope 75, max edge angle 30, smoothing distance 10),
   paints three areas gravel and the whole feeding robot yard (level area 2) concrete.
-- **STORE-022** The barn has two tip occlusion areas, also used as AI update areas, and seven indoor areas, three of
+- **STORE-022** The barn has two tip occlusion areas, also used as AI update areas, and seven indoor areas, five of
   them along the robot's path.
 
 ## Building
@@ -42,6 +42,9 @@ model is the base game's big Hörmann cow barn.
   robots, the milk container, the milk marker, and the cow barn's own info trigger.
 - **STORE-034** The building, its doors, lights, switch and control panel look and sound like the base game's cow
   barn. [manual]
+- **STORE-035** The barn loads the base game's TerraLED light switch (`switch.i3d`) at `lightSwitch` and the Rudolf
+  Hörmann control panel (`controlPanel.i3d`) at `control`, whose two parts are turned to -120 and 120 degrees about
+  the Y axis.
 
 ## Node mappings
 - **STORE-040** Every node name the barn's XML uses (in `node`, `startNode`, `endNode`, `widthNode`, `heightNode`,

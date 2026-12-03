@@ -59,7 +59,7 @@ def run_scenarios():
     g.loadScript(g.SRC_RECIPE, "PigFeedRecipe.lua")
     g.loadScript(g.SRC_ROBOT, "PlaceablePigFeedRobot.lua")
     check(g.PlaceablePigFeedRobot.SPEC_TABLE_NAME == "spec_FS25_PigBarnWithRobot.pigFeedRobot",
-          "HOP-008 the specialization's table is spec_<mod name>.pigFeedRobot")
+          "the specialization's table is spec_<mod name>.pigFeedRobot")
     lua.execute(read(TESTS, "scenarios.lua"))
     for msg in list(g.FAILED.values()):
         FAILS.append(msg)

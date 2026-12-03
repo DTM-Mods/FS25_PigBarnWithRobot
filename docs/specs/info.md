@@ -6,12 +6,16 @@ low or empty. The texts are English in every game language (the mod has no l10n 
 - **INFO-001** After the game's own lines the info box adds, in this order: "Feed alley lasts", one line per hopper
   titled with its group's title (see HOP-006), "Straw lasts", "Pigs eat" and "Productivity".
 - **INFO-002** "Feed alley lasts" shows the food in the feed alley (`getTotalFood`) and how long it lasts at the
-  pigs' full rate, without the hoppers: "<liters> l (<time>)". The line is left out when the barn reports no number.
+  pigs' full rate (the hopper groups' rates together, see INFO-007), without the hoppers: "<liters> l (<time>)".
+  The line is left out when the barn reports no number.
 - **INFO-003** Each hopper line shows "<liters> l (<time>)": its level and how long it lasts at its group's rate.
 - **INFO-004** "Straw lasts" shows how long the straw lasts at the straw use per hour (`inputLitersPerHour` times the
   time adjustment); the line is left out when the barn can't report its straw level.
-- **INFO-005** "Pigs eat" shows "<liters> l / month": the pigs' food per hour times the hours of a month.
-- **INFO-006** "Productivity" shows the barn's production factor in percent, rounded: "<n> %".
+- **INFO-005** "Pigs eat" shows "<liters> l / month": the hopper groups' rates together (see INFO-007) times the
+  hours of a month. A share of the mixture that no hopper takes (see HOP-004) isn't counted, and a barn without
+  hoppers shows 0.
+- **INFO-006** "Productivity" shows the barn's production factor in percent, rounded: "<n> %"; the line is left out
+  when the barn has no production factor.
 - **INFO-007** A group's rate is the pigs' food per hour times the time adjustment times the group's share (1.0x,
   what the barn uses up in the long run, not the 1.5x the robot loads); 0 when the barn reports no number.
 

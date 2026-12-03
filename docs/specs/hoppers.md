@@ -36,9 +36,10 @@ the robot). The specialization is part of the placeable type `pigHusbandryFeedin
   sending to clients (see MP-010), and that hopper's bin shows the new level (see BIN-001).
 
 ## Triggers
-- **HOP-020** When the barn is placed or loaded, every unload trigger of the robot whose fill root node name starts
-  with a hopper's trigger prefix is pointed at that hopper: its fill types become exactly the group's crops, its
-  fill type conversions are cleared, and its target is the hopper. Triggers that point elsewhere stay as they are.
+- **HOP-020** When the barn is placed or loaded, every unload trigger of the robot, anywhere under the barn's root
+  node, whose fill root node name starts with a hopper's trigger prefix is pointed at that hopper: its fill types
+  become exactly the group's crops, its fill type conversions are cleared, and its target is the hopper. Triggers
+  that point elsewhere stay as they are.
 - **HOP-021** This happens only once per barn, and only when the barn has a feeding robot.
 - **HOP-022** The robot's own ingredient lines in the info box are removed; the hopper lines take their place (see
   INFO-001).

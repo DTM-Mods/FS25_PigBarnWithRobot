@@ -27,7 +27,8 @@ A group that runs empty only stops its own share.
 - **FEED-012** Each drop is shared over the groups in proportion to what is left of each group's load, and goes into
   the barn as that group's food fill type.
 - **FEED-013** What the feed alley doesn't take (full) goes back into its hopper, at most up to the hopper's
-  capacity; the server then marks the levels for sending and updates the bins.
+  capacity; the server then marks the levels for sending and updates the bins. When the barn reports nothing
+  about what it took, it counts as having taken nothing.
 - **FEED-014** A load remainder under 0.001 l counts as 0.
 - **FEED-015** When the feeding spline is done (the factor is back to 0 after it was above 0), the rest of the load
   is dropped at the door.
@@ -36,19 +37,22 @@ A group that runs empty only stops its own share.
 - **FEED-017** Without a robot, or a robot without a feeding spline, the load goes into the barn right away.
 - **FEED-018** At the next hour, a load left over from the last one goes into the barn first, unless the robot is
   still on its round (fast forward): then the new feed joins the load it is dropping.
+- **FEED-019** Feed that doesn't join a load starts a new one: its 5-minute clock (see FEED-016) starts at 0, the
+  robot counts as not having fed it yet (see FEED-015), and as having left PAUSED only when it is already on its
+  round, so a round that ends with the new load still on board drops it into the barn.
 
 ## Starting the robot
 - **FEED-020** After loading feed, the barn asks the robot to drive its round. The robot only starts from PAUSED;
   while it is LOADING the start stays pending, and in any other state it is already on its round.
 - **FEED-021** When the robot holds the start back (someone in its detection zone: it stays PAUSED and its start
-  request is false), the start stays pending and is tried again every 500 ms.
+  request is false), the start stays pending and is tried again on the next frame, then every 500 ms.
 - **FEED-022** Without a robot, or one without a start function, nothing is pending.
 
 ## Hour watchdog
 - **FEED-030** On the server a watchdog runs every frame from placement until the barn is deleted; clients have
   none.
-- **FEED-031** The barn's hour key is the monotonic day times 24 plus the hour. When the barn gets its hourly update,
-  it records the hour key.
+- **FEED-031** The barn's hour key is the monotonic day times 24 plus the hour. The server records it when the barn
+  is placed and whenever the barn gets its hourly update.
 - **FEED-032** When the clock reaches a new hour key and the barn's hourly update still hasn't arrived two frames
   after the watchdog first saw it (another mod failed while the game sent the hour), the watchdog logs "PigBarnWithRobot:
   the hourly update for hour <h> did not arrive (another mod failed while handling it), running it for this barn"
