@@ -20,7 +20,8 @@ in the robot itself) gets its stock into the hoppers.
 - **SAVE-012** A loaded last crop is only kept when it is a known fill type of the hopper's group.
 - **SAVE-013** The hopper gets `#fillLevel` minus `#robotLoad`, held between 0 and its capacity; the robot gets
   the rest of `#fillLevel` back as that group's load, so nothing saved is lost, even when the hopper was refilled
-  while the robot still carried feed. A missing or negative `#fillLevel` counts as 0, a missing `#robotLoad` as 0.
+  while the robot still carried feed. A missing or negative `#fillLevel` counts as 0, and so does a missing or
+  negative `#robotLoad`.
 - **SAVE-014** A savegame of 1.0.0.16 or older (no `#robotLoad`; its `#fillLevel` holds the hopper and the robot's
   load together) fills the hopper up to its capacity and puts what is above it back on the robot as that group's
   load.
