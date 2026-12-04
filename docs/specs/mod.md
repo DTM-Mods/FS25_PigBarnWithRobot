@@ -45,7 +45,8 @@ converted into a pig barn whose robot is fed from four crop hoppers.
 
 ## README
 - **MOD-030** The README's Specs table gives the same figures as the XML and the script: price 800,000, upkeep
-  700 / month (the store data's `dailyUpkeep`, a month like the description's "Monthly upkeep", see MOD-021), pigs up to 1,500, food 800,000 l, straw 1,000,000 l, liquid manure 1,500,000 l, manure 1,200,000 l, protein bin
+  700 / month (the store data's `dailyUpkeep`, a month like the description's "Monthly upkeep", see MOD-021), pigs
+  up to 1,500, food 800,000 l, straw 1,000,000 l, liquid manure 1,500,000 l, manure 1,200,000 l, protein bin
   400,000 l, root crop bin 120,000 l, grain bin 500,000 l, base feed silo 1,000,000 l, robot mixer 30,000 l, and
   automatic water.
 - **MOD-031** The README's hopper table lists the four hoppers with the shares 50%, 25%, 20% and 5%, the same as
