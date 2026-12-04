@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <modDesc descVersion="116" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://validation.gdn.giants-software.com/xml/fs25/modDesc.xsd">
     <author>DTM Mods, Fennell</author>
-    <version>1.0.0.17</version>
+    <version>1.0.0.18</version>
     <title>
         <en>Pig Barn With Feeding Robot (GEA)</en>
     </title>
@@ -42,9 +42,9 @@ Base feed silo: 1,000,000 l
 Robot mixer: 30,000 l
 Automatic water supply
 
-Changelog 1.0.0.17:
-- Fixed: feed the robot was still carrying was lost on saving and loading when its hopper had been refilled. The savegame now keeps the robot's load on its own, and older savegames put what doesn't fit into the hopper back on the robot.
-- Fixed: feed the barn doesn't take (feed alley full) is no longer deleted when its hopper was topped up meanwhile; what doesn't fit back into the hopper stays on the robot and is fed later.]]></en>
+Changelog 1.0.0.18:
+- Fixed: the barn's info box and its low supply warnings are now in German too (they were English in every language).
+- Fixed: the barn no longer asks a feeding robot to start when it can't tell whether the robot is parked.]]></en>
         <de><![CDATA[Kategorie: Tiergehege
 Preis: 800.000 €
 Monatliche Unterhaltskosten: 700 €
@@ -81,9 +81,9 @@ Grundfuttersilo: 1.000.000 l
 Robotermischer: 30.000 l
 Automatische Wasserversorgung
 
-Changelog 1.0.0.17:
-- Behoben: Futter, das der Roboter noch geladen hatte, ging beim Speichern und Laden verloren, wenn sein Behälter inzwischen nachgefüllt war. Der Spielstand speichert die Ladung des Roboters jetzt getrennt, und bei älteren Spielständen kommt, was nicht in den Behälter passt, zurück auf den Roboter.
-- Behoben: Futter, das der Stall nicht annimmt (Futtergang voll), wird nicht mehr gelöscht, wenn sein Behälter inzwischen aufgefüllt war; was nicht zurück in den Behälter passt, bleibt auf dem Roboter und wird später verfüttert.]]></de>
+Changelog 1.0.0.18:
+- Behoben: Die Infobox des Stalls und seine Warnungen bei knappem Vorrat gibt es jetzt auch auf Deutsch (sie waren in jeder Sprache englisch).
+- Behoben: Der Stall startet den Fütterungsroboter nicht mehr, wenn er nicht erkennen kann, ob der Roboter geparkt ist.]]></de>
     </description>
 
     <iconFilename>icon_pigBarnRobot.dds</iconFilename>
@@ -118,6 +118,66 @@ Changelog 1.0.0.17:
         </text>
         <text name="function_pigBarnRobot">
             <en>GEA feeding robot that mixes pig feed from your crops. Up to 1500 pigs.</en>
+        </text>
+        <text name="pigBarn_infoAlley">
+            <en>Feed alley lasts</en>
+            <de>Futtergang reicht</de>
+        </text>
+        <text name="pigBarn_infoStraw">
+            <en>Straw lasts</en>
+            <de>Stroh reicht</de>
+        </text>
+        <text name="pigBarn_infoFoodUse">
+            <en>Pigs eat</en>
+            <de>Schweine fressen</de>
+        </text>
+        <text name="pigBarn_infoProductivity">
+            <en>Productivity</en>
+            <de>Produktivität</de>
+        </text>
+        <text name="pigBarn_timeMonths">
+            <en>%s months</en>
+            <de>%s Monate</de>
+        </text>
+        <text name="pigBarn_timeDays">
+            <en>%s days</en>
+            <de>%s Tage</de>
+        </text>
+        <text name="pigBarn_timeHours">
+            <en>%s h</en>
+            <de>%s Std.</de>
+        </text>
+        <text name="pigBarn_perMonth">
+            <en>%s l / month</en>
+            <de>%s l / Monat</de>
+        </text>
+        <text name="pigBarn_warnLow">
+            <en>Pig barn: the %s is low, %s left</en>
+            <de>Schweinestall: %s wird knapp, noch %s übrig</de>
+        </text>
+        <text name="pigBarn_warnEmpty">
+            <en>Pig barn: the %s is empty</en>
+            <de>Schweinestall: %s ist leer</de>
+        </text>
+        <text name="pigBarn_baseFeedSilo">
+            <en>base feed silo</en>
+            <de>das Grundfuttersilo</de>
+        </text>
+        <text name="pigBarn_grainBin">
+            <en>grain bin</en>
+            <de>der Getreidebehälter</de>
+        </text>
+        <text name="pigBarn_proteinBin">
+            <en>protein bin</en>
+            <de>der Eiweißbehälter</de>
+        </text>
+        <text name="pigBarn_rootCropBin">
+            <en>root crop bin</en>
+            <de>der Hackfruchtbehälter</de>
+        </text>
+        <text name="pigBarn_strawName">
+            <en>straw</en>
+            <de>das Stroh</de>
         </text>
     </l10n>
 </modDesc>

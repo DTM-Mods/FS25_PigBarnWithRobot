@@ -46,6 +46,8 @@ A group that runs empty only stops its own share.
 - **FEED-021** When the robot holds the start back (someone in its detection zone: it stays PAUSED and its start
   request is false), the start stays pending and is tried again on the next frame, then every 500 ms.
 - **FEED-022** Without a robot, or one without a start function, nothing is pending.
+- **FEED-023** A robot whose state can't be read (no state index, or no PAUSED state) is not asked to start and
+  nothing stays pending; its load still goes into the barn (FEED-016, FEED-018).
 
 ## Hour watchdog
 - **FEED-030** On the server a watchdog runs every frame from placement until the barn is deleted; clients have

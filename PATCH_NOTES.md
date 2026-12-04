@@ -1,5 +1,10 @@
 # Patch notes
 
+## 1.0.0.18
+
+- Fixed: the barn's info box ("Feed alley lasts", "Straw lasts", "Pigs eat", "Productivity", the times left) and the low supply warnings were English in every language; they now come from the mod's texts, in English and German (other languages show the English).
+- Fixed: the barn no longer asks the feeding robot to start when it can't read the robot's state (it only ever starts a parked robot).
+
 ## 1.0.0.17
 
 - Fixed: feed the robot was still carrying was lost on saving and loading when its hopper had been refilled. The savegame now keeps the robot's load on its own (`robotLoad`), and older savegames put what doesn't fit into the hopper back on the robot.

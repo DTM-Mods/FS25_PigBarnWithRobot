@@ -54,6 +54,12 @@ def run_scenarios():
     lua = lupa_rt.LuaRuntime(unpack_returned_tuples=True)
     lua.execute(read(TESTS, "stubs.lua"))
     g = lua.globals()
+    # INFO-030 the mod's texts in English and German, as modDesc.xml defines them
+    md = ET.parse(os.path.join(PROJ, "modDesc.xml")).getroot()
+    for text in md.findall("l10n/text"):
+        for lang, table in (("en", g.TEXTS_EN), ("de", g.TEXTS_DE)):
+            if text.find(lang) is not None:
+                table[text.get("name")] = text.findtext(lang)
     g.SRC_RECIPE = lua_source("scripts/PigFeedRecipe.lua")
     g.SRC_ROBOT = lua_source("scripts/PlaceablePigFeedRobot.lua")
     g.loadScript(g.SRC_RECIPE, "PigFeedRecipe.lua")
@@ -76,9 +82,8 @@ def test_static():
     rcode = "\n".join(line.split("--")[0] for line in rsrc.splitlines())
     for word in ("pcall", "xpcall"):
         check(word not in code and word not in rcode, "no %s in the shipped scripts" % word)
-    # INFO-020: the warnings are critical notifications; the texts are English (no l10n)
-    check("FSBaseMission.INGAME_NOTIFICATION_CRITICAL" in code and "g_i18n" not in code and "g_i18n" not in rcode,
-          "INFO-020 the warnings are critical notifications in English")
+    # INFO-020: the warnings are critical notifications
+    check("FSBaseMission.INGAME_NOTIFICATION_CRITICAL" in code, "INFO-020 the warnings are critical notifications")
 
 
 def main():

@@ -31,6 +31,22 @@ bit32 = {
 g_currentModName = "FS25_PigBarnWithRobot"
 g_currentModDirectory = "mods/FS25_PigBarnWithRobot/"
 
+-- texts: the runner fills TEXTS_EN and TEXTS_DE from modDesc.xml; TEXTS is the language in use. Only texts asked for
+-- with the mod's name count (the game keeps a mod's modDesc texts under its name).
+TEXTS_EN, TEXTS_DE = {}, {}
+TEXTS = TEXTS_EN
+g_i18n = {
+    hasText = function(self, key, env)
+        return env == g_currentModName and TEXTS[key] ~= nil
+    end,
+    getText = function(self, key, env)
+        if env ~= g_currentModName or TEXTS[key] == nil then
+            return "Missing '" .. tostring(key) .. "'"
+        end
+        return TEXTS[key]
+    end
+}
+
 -- logging ----------------------------------------------------------------------------------------------------
 LOG = {}
 local function logger(level)
@@ -271,6 +287,7 @@ function streamReadBool(id) return pop("bool") end
 function resetWorld(opts)
     opts = opts or {}
     LOG, NOTES, UPDATEABLES, NODE_OBJECTS = {}, {}, {}, {}
+    TEXTS = TEXTS_EN
     VIS_CALLS, SHADER_CALLS, FILL_PLANE_CALLS = {}, {}, {}
     STREAM_OUT, STREAM_IN = {}, {}
     XML_CREATE_FAILS = false

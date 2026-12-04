@@ -1,6 +1,6 @@
 # Info box and warnings (INFO)
 What the barn's info box adds to the game's lines, and the warnings the owner gets when a hopper or the straw runs
-low or empty. The texts are English in every game language (the mod has no l10n for them).
+low or empty. The requirements quote the English texts; INFO-030 says where every text comes from.
 
 ## Info box
 - **INFO-001** After the game's own lines the info box adds, in this order: "Feed alley lasts", one line per hopper
@@ -34,3 +34,17 @@ low or empty. The texts are English in every game language (the mod has no l10n 
   server.
 - **INFO-023** Warnings are checked after each hourly feeding and on clients whenever new hopper levels arrive (see
   MP-011).
+
+## Languages
+- **INFO-030** Every word the info box and the warnings show comes from the mod's texts in modDesc.xml, in English
+  and German: the four line titles (`pigBarn_infoAlley`, `pigBarn_infoStraw`, `pigBarn_infoFoodUse`,
+  `pigBarn_infoProductivity`), the times (`pigBarn_timeMonths`, `pigBarn_timeDays`, `pigBarn_timeHours`), the
+  month figure (`pigBarn_perMonth`), the two warnings (`pigBarn_warnLow`, `pigBarn_warnEmpty`) and the five names in
+  them (`pigBarn_baseFeedSilo`, `pigBarn_grainBin`, `pigBarn_proteinBin`, `pigBarn_rootCropBin`,
+  `pigBarn_strawName`). A text the game doesn't have falls back to the English of INFO-001 to INFO-020.
+- **INFO-031** In German the lines read "Futtergang reicht", "Stroh reicht", "Schweine fressen" and "Produktivität",
+  the times "<x.x> Monate", "<n> Tage" and "<n> Std.", the month figure "<liters> l / Monat", and the warnings
+  "Schweinestall: <name> wird knapp, noch <time> übrig" and "Schweinestall: <name> ist leer", with the names "das
+  Grundfuttersilo", "der Getreidebehälter", "der Eiweißbehälter", "der Hackfruchtbehälter" and "das Stroh".
+- **INFO-032** The titles are read when the barn loads, the times, figures and warnings whenever they are shown.
+- **INFO-033** In the game's other languages the info box and the warnings show the English texts. [manual]

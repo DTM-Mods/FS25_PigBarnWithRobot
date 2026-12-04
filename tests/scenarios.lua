@@ -1147,6 +1147,29 @@ runArea(3, function()
     P.feedFromHoppers(p)
     check(spec(p).robotStartPending == false, "FEED-022 a robot without a start function: nothing pending")
 
+    -- FEED-023 a robot whose state can't be read isn't started
+    for _, case in ipairs({"no state index", "no PAUSED state"}) do
+        resetWorld()
+        p = placed()
+        if case == "no state index" then
+            p.robot.stateIndex = nil
+        else
+            p.robot.state = {LOADING = 1, RESET = 3, DRIVING = 4}
+        end
+        for _, gr in ipairs(spec(p).groups) do
+            gr.fillLevel = 100000
+        end
+        P.feedFromHoppers(p)
+        check(spec(p).loadTotal > 0 and p.robot.started == 0 and spec(p).robotStartPending == false,
+            "FEED-023 " .. case .. ": the robot isn't asked to start and nothing is pending")
+        local wd = UPDATEABLES[1]
+        wd.update(wd, 600)
+        check(p.robot.started == 0, "FEED-023 " .. case .. ": no retry either")
+        P.feedFromHoppers(p)
+        check(spec(p).loadAtStart > 0 and #p.foodCalls > 0,
+            "FEED-023 " .. case .. ": the next hour puts the old load into the barn (FEED-018)")
+    end
+
     -- FEED-030 .. FEED-033 watchdog
     resetWorld()
     p = placed()
@@ -1390,6 +1413,74 @@ runArea(4, function()
     P.feedFromHoppers(p)
     check(#NOTES == 1 and NOTES[1].text == "Pig barn: the root crop bin is empty",
         "INFO-023 the warnings are checked after the hourly feeding")
+
+    -- INFO-030 .. INFO-032 the texts in German
+    resetWorld()
+    TEXTS = TEXTS_DE
+    p = placed()
+    g = spec(p).groups
+    g[GRAIN].fillLevel = 12000
+    g_currentMission.environment.daysPerPeriod = 3
+    m = infoByTitle(infoTexts(p))
+    check(m["Futtergang reicht"] == "5,000 l (5 Std.)" and m["Stroh reicht"] == "2.8 Monate"
+        and m["Grain"] == "12,000 l (2 Tage)" and m["Schweine fressen"] == "72,000 l / Monat"
+        and m["Produktivität"] == "88 %",
+        "INFO-030 INFO-031 the info box in German: Futtergang reicht, Stroh reicht, Schweine fressen, Produktivität, "
+        .. "Monate, Tage, Std., l / Monat")
+    g_currentMission.environment.daysPerPeriod = 1
+    g[SILO].fillLevel = 100000
+    g[GRAIN].fillLevel = 0.5
+    g[PROTEIN].fillLevel = 4799
+    g[ROOT].fillLevel = 0
+    p.strawLevel = 0
+    P.checkSupplies(p, spec(p))
+    local de = {}
+    for _, n in ipairs(NOTES) do
+        de[n.text] = true
+    end
+    check(de["Schweinestall: der Getreidebehälter ist leer"] and de["Schweinestall: der Hackfruchtbehälter ist leer"]
+        and de["Schweinestall: der Eiweißbehälter wird knapp, noch 23 Std. übrig"]
+        and de["Schweinestall: das Stroh ist leer"] and #NOTES == 4,
+        "INFO-030 INFO-031 the warnings in German, with the German names")
+    g[SILO].fillLevel = 0
+    P.checkSupplies(p, spec(p))
+    check(#NOTES == 5 and NOTES[5].text == "Schweinestall: das Grundfuttersilo ist leer",
+        "INFO-031 the base feed silo's German name")
+    -- INFO-032 the titles are read when the barn loads, the rest whenever it is shown
+    TEXTS = TEXTS_EN
+    m = infoByTitle(infoTexts(p))
+    check(m["Futtergang reicht"] ~= nil and m["Futtergang reicht"] == "5,000 l (5 h)",
+        "INFO-032 the titles stay as loaded; the times follow the texts as they are shown")
+
+    -- INFO-030 without the mod's texts everything falls back to the English
+    resetWorld()
+    TEXTS = {}
+    p = placed()
+    g = spec(p).groups
+    g[GRAIN].fillLevel = 12000
+    g_currentMission.environment.daysPerPeriod = 3
+    t = infoTexts(p)
+    titles = {}
+    for i, line in ipairs(t) do
+        titles[i] = line.title
+    end
+    m = infoByTitle(t)
+    check(table.concat(titles, "|") == "Animals|Feed alley lasts|Base Feed|Grain|Protein|Root Crops|Straw lasts|Pigs eat|Productivity"
+        and m["Grain"] == "12,000 l (2 days)" and m["Straw lasts"] == "2.8 months" and m["Pigs eat"] == "72,000 l / month",
+        "INFO-030 without the texts the info box falls back to the English: " .. table.concat(titles, "|"))
+    g[ROOT].fillLevel = 0
+    p.strawLevel = 2399
+    g_currentMission.environment.daysPerPeriod = 1
+    g[SILO].fillLevel = 100000
+    g[PROTEIN].fillLevel = 100000
+    P.checkSupplies(p, spec(p))
+    local en = {}
+    for _, n in ipairs(NOTES) do
+        en[n.text] = true
+    end
+    check(en["Pig barn: the root crop bin is empty"] and en["Pig barn: the straw is low, 23 h left"],
+        "INFO-030 without the texts the warnings fall back to the English")
+    TEXTS = TEXTS_EN
 end)
 
 -- =========================================================================================================== BIN

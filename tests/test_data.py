@@ -120,9 +120,21 @@ def test_moddesc():
            "pigFeedRobot"], "MOD-012 the type's specializations in order")
     check(BARN.get("type") == "pigHusbandryFeedingRobot", "MOD-012 the barn XML uses the type pigHusbandryFeedingRobot")
     texts = {e.get("name"): en(e) for e in MD.findall("l10n/text")}
-    check(texts == {"storeItem_pigBarnRobot": "Pig Barn With Feeding Robot (GEA)",
-                    "function_pigBarnRobot": "GEA feeding robot that mixes pig feed from your crops. Up to 1500 pigs."},
-          "MOD-013 the two English texts of modDesc")
+    check(texts.get("storeItem_pigBarnRobot") == "Pig Barn With Feeding Robot (GEA)"
+          and texts.get("function_pigBarnRobot") == "GEA feeding robot that mixes pig feed from your crops. Up to 1500 pigs.",
+          "MOD-015 the two English shop texts of modDesc")
+    info_keys = ["pigBarn_infoAlley", "pigBarn_infoStraw", "pigBarn_infoFoodUse", "pigBarn_infoProductivity",
+                 "pigBarn_timeMonths", "pigBarn_timeDays", "pigBarn_timeHours", "pigBarn_perMonth", "pigBarn_warnLow",
+                 "pigBarn_warnEmpty", "pigBarn_baseFeedSilo", "pigBarn_grainBin", "pigBarn_proteinBin",
+                 "pigBarn_rootCropBin", "pigBarn_strawName"]
+    check(sorted(texts) == sorted(info_keys + ["storeItem_pigBarnRobot", "function_pigBarnRobot"]),
+          "MOD-015 modDesc has the two shop texts and the fifteen info texts, nothing else")
+    for e in MD.findall("l10n/text"):
+        if e.get("name") in info_keys:
+            en_t, de_t = e.findtext("en"), e.findtext("de")
+            check(en_t and de_t and en_t.count("%s") == de_t.count("%s") and "%" not in en_t.replace("%s", "")
+                  and "%" not in de_t.replace("%s", ""),
+                  "MOD-015 INFO-030 %s is in English and German with the same %%s placeholders" % e.get("name"))
     check(MD.find("l10n").get("filenamePrefix") is None, "MOD-014 no l10n files (no filenamePrefix)")
     check(not any(os.path.isdir(path(d)) for d in ("l10n", "translations")), "MOD-014 no l10n folder")
     check(MD.find("inputBinding") is None and MD.find("actions") is None, "MOD-014 no input bindings or actions")

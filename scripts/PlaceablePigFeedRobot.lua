@@ -23,13 +23,43 @@ local LOG_PREFIX = "PigBarnWithRobot: "
 
 -- One entry per hopper: the crop that marks its pig food group, its trigger node names in the robot i3d, its
 -- capacity, its unloading spot in pigFeedRobot.xml (whose fill volume shows the hopper level), the bin's fill
--- volume node in the robot i3d (the silo has none) and its name in warnings
+-- volume node in the robot i3d (the silo has none) and its name in warnings (label: English, for the log and as the
+-- fallback of the text labelKey)
 PlaceablePigFeedRobot.HOPPERS = {
-    {marker="MAIZE",   nodePrefix="exactFillRootNodeMineralFeed", capacity=1000000, spotIndex=4, volumeNode=nil,                label="base feed silo"},
-    {marker="WHEAT",   nodePrefix="exactFillRootNodeHay",         capacity=500000,  spotIndex=3, volumeNode="fillVolumeHay",    label="grain bin"},
-    {marker="SOYBEAN", nodePrefix="exactFillRootNodeSilage",      capacity=400000,  spotIndex=1, volumeNode="fillVolumeSilage", label="protein bin"},
-    {marker="POTATO",  nodePrefix="exactFillRootNodeStraw",       capacity=120000,  spotIndex=2, volumeNode="fillVolumeStraw",  label="root crop bin"},
+    {marker="MAIZE",   nodePrefix="exactFillRootNodeMineralFeed", capacity=1000000, spotIndex=4, volumeNode=nil,                label="base feed silo", labelKey="pigBarn_baseFeedSilo"},
+    {marker="WHEAT",   nodePrefix="exactFillRootNodeHay",         capacity=500000,  spotIndex=3, volumeNode="fillVolumeHay",    label="grain bin",      labelKey="pigBarn_grainBin"},
+    {marker="SOYBEAN", nodePrefix="exactFillRootNodeSilage",      capacity=400000,  spotIndex=1, volumeNode="fillVolumeSilage", label="protein bin",    labelKey="pigBarn_proteinBin"},
+    {marker="POTATO",  nodePrefix="exactFillRootNodeStraw",       capacity=120000,  spotIndex=2, volumeNode="fillVolumeStraw",  label="root crop bin",  labelKey="pigBarn_rootCropBin"},
 }
+
+-- The info box and warning texts (modDesc l10n, English and German); the English here is the fallback
+PlaceablePigFeedRobot.MOD_NAME = g_currentModName
+PlaceablePigFeedRobot.TEXTS = {
+    pigBarn_infoAlley = "Feed alley lasts",
+    pigBarn_infoStraw = "Straw lasts",
+    pigBarn_infoFoodUse = "Pigs eat",
+    pigBarn_infoProductivity = "Productivity",
+    pigBarn_timeMonths = "%s months",
+    pigBarn_timeDays = "%s days",
+    pigBarn_timeHours = "%s h",
+    pigBarn_perMonth = "%s l / month",
+    pigBarn_warnLow = "Pig barn: the %s is low, %s left",
+    pigBarn_warnEmpty = "Pig barn: the %s is empty",
+    pigBarn_baseFeedSilo = "base feed silo",
+    pigBarn_grainBin = "grain bin",
+    pigBarn_proteinBin = "protein bin",
+    pigBarn_rootCropBin = "root crop bin",
+    pigBarn_strawName = "straw",
+}
+
+-- The text in the player's language, the English fallback when the game doesn't have it
+function PlaceablePigFeedRobot.getText(key)
+    local modName = PlaceablePigFeedRobot.MOD_NAME
+    if g_i18n ~= nil and g_i18n:hasText(key, modName) then
+        return g_i18n:getText(key, modName)
+    end
+    return PlaceablePigFeedRobot.TEXTS[key] or key
+end
 
 -- Warn the owner when a hopper or the straw has less than this many in-game months left at the pigs' current rate
 PlaceablePigFeedRobot.LOW_SUPPLY_MONTHS = 1
@@ -163,10 +193,11 @@ function PlaceablePigFeedRobot:onLoad(savegame)
     spec.loadAtStart = 0
     spec.loadAge = 0
     spec.straw = {warnState = 0}
-    spec.infoAlley = {title="Feed alley lasts", text=""}
-    spec.infoStraw = {title="Straw lasts", text=""}
-    spec.infoFoodUse = {title="Pigs eat", text=""}
-    spec.infoProductivity = {title="Productivity", text=""}
+    local getText = PlaceablePigFeedRobot.getText
+    spec.infoAlley = {title=getText("pigBarn_infoAlley"), text=""}
+    spec.infoStraw = {title=getText("pigBarn_infoStraw"), text=""}
+    spec.infoFoodUse = {title=getText("pigBarn_infoFoodUse"), text=""}
+    spec.infoProductivity = {title=getText("pigBarn_infoProductivity"), text=""}
 end
 
 function PlaceablePigFeedRobot:onDelete()
@@ -667,12 +698,13 @@ function PlaceablePigFeedRobot.formatTimeLeft(level, usePerHour)
     end
     local hours = level / usePerHour
     local hoursPerMonth = getHoursPerMonth()
+    local getText = PlaceablePigFeedRobot.getText
     if hours >= hoursPerMonth then
-        return string.format("%.1f months", hours / hoursPerMonth)
+        return string.format(getText("pigBarn_timeMonths"), string.format("%.1f", hours / hoursPerMonth))
     elseif hours >= 24 then
-        return string.format("%d days", math.floor(hours / 24))
+        return string.format(getText("pigBarn_timeDays"), string.format("%d", math.floor(hours / 24)))
     end
-    return string.format("%d h", math.floor(hours))
+    return string.format(getText("pigBarn_timeHours"), string.format("%d", math.floor(hours)))
 end
 
 -- 0 = enough, 1 = low (less than LOW_SUPPLY_MONTHS left), 2 = empty
@@ -694,14 +726,16 @@ function PlaceablePigFeedRobot.checkSupplies(placeable, spec)
         return
     end
 
-    local function check(holder, label, level, usePerHour)
+    local function check(holder, labelKey, level, usePerHour)
         local state = getSupplyState(level, usePerHour)
         if state > (holder.warnState or 0) then
             local text
+            local getText = PlaceablePigFeedRobot.getText
             if state == 2 then
-                text = string.format("Pig barn: the %s is empty", label)
+                text = string.format(getText("pigBarn_warnEmpty"), getText(labelKey))
             else
-                text = string.format("Pig barn: the %s is low, %s left", label, PlaceablePigFeedRobot.formatTimeLeft(level, usePerHour))
+                text = string.format(getText("pigBarn_warnLow"), getText(labelKey),
+                    PlaceablePigFeedRobot.formatTimeLeft(level, usePerHour))
             end
             g_currentMission:addIngameNotification(FSBaseMission.INGAME_NOTIFICATION_CRITICAL, text)
         end
@@ -709,13 +743,13 @@ function PlaceablePigFeedRobot.checkSupplies(placeable, spec)
     end
 
     for _, group in ipairs(spec.groups) do
-        check(group, group.hopper.label, group.fillLevel, getGroupUsePerHour(placeable, group))
+        check(group, group.hopper.labelKey, group.fillLevel, getGroupUsePerHour(placeable, group))
     end
 
     local strawLevel = getStrawLevel(placeable)
     if strawLevel ~= nil then
         spec.straw = spec.straw or {}
-        check(spec.straw, "straw", strawLevel, getStrawUsePerHour(placeable))
+        check(spec.straw, "pigBarn_strawName", strawLevel, getStrawUsePerHour(placeable))
     end
 end
 
@@ -847,7 +881,13 @@ function PlaceablePigFeedRobot.tryStartRobot(placeable, spec)
     end
 
     local state = robot.state or {}
-    if robot.stateIndex ~= nil and state.PAUSED ~= nil and robot.stateIndex ~= state.PAUSED then
+    if robot.stateIndex == nil or state.PAUSED == nil then
+        -- its state can't be read, so it can't be known to be PAUSED: don't start it (its load still reaches the
+        -- barn after its 5 minutes or at the next hour)
+        spec.robotStartPending = false
+        return
+    end
+    if robot.stateIndex ~= state.PAUSED then
         -- still loading: keep waiting; anything else: the robot is already on its round
         if robot.stateIndex ~= state.LOADING then
             spec.robotStartPending = false
@@ -909,7 +949,7 @@ function PlaceablePigFeedRobot:updateInfo(superFunc, infoTable)
         table.insert(infoTable, spec.infoStraw)
     end
 
-    spec.infoFoodUse.text = string.format("%s l / month", formatLiters(foodPerHour * getHoursPerMonth()))
+    spec.infoFoodUse.text = string.format(PlaceablePigFeedRobot.getText("pigBarn_perMonth"), formatLiters(foodPerHour * getHoursPerMonth()))
     table.insert(infoTable, spec.infoFoodUse)
 
     if self.getGlobalProductionFactor ~= nil then

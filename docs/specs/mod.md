@@ -18,9 +18,11 @@ converted into a pig barn whose robot is fed from four crop hoppers.
   `Placeable` from `$dataS/scripts/placeables/Placeable.lua`) plus, in this order, `husbandryLiquidManure`,
   `husbandryWater`, `husbandryStraw`, `husbandryMeadow`, `husbandryFeedingRobot` and `pigFeedRobot`. The barn's XML
   uses that type.
-- **MOD-013** modDesc defines two English texts: `storeItem_pigBarnRobot` = "Pig Barn With Feeding Robot (GEA)" and
-  `function_pigBarnRobot` = "GEA feeding robot that mixes pig feed from your crops. Up to 1500 pigs."
+- ~~**MOD-013**~~ Retired in 1.0.0.18, replaced by MOD-015 (modDesc had only the two shop texts).
 - **MOD-014** The mod has no l10n files, no input bindings, no actions and no console commands.
+- **MOD-015** modDesc defines the English texts `storeItem_pigBarnRobot` = "Pig Barn With Feeding Robot (GEA)" and
+  `function_pigBarnRobot` = "GEA feeding robot that mixes pig feed from your crops. Up to 1500 pigs.", and the
+  fifteen info box and warning texts of INFO-030, each in English and German.
 
 ## Description
 - **MOD-020** The English and the German description start with GIANTS' placeable template, in this order:
