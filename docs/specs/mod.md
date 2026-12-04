@@ -44,12 +44,16 @@ converted into a pig barn whose robot is fed from four crop hoppers.
   the author field is the only place.
 
 ## README
-- **MOD-030** The README's Specs table gives the same figures as the XML and the script: price 800,000, upkeep 700,
-  pigs up to 1,500, food 800,000 l, straw 1,000,000 l, liquid manure 1,500,000 l, manure 1,200,000 l, protein bin
+- **MOD-030** The README's Specs table gives the same figures as the XML and the script: price 800,000, upkeep
+  700 / month (the store data's `dailyUpkeep`, a month like the description's "Monthly upkeep", see MOD-021), pigs up to 1,500, food 800,000 l, straw 1,000,000 l, liquid manure 1,500,000 l, manure 1,200,000 l, protein bin
   400,000 l, root crop bin 120,000 l, grain bin 500,000 l, base feed silo 1,000,000 l, robot mixer 30,000 l, and
   automatic water.
 - **MOD-031** The README's hopper table lists the four hoppers with the shares 50%, 25%, 20% and 5%, the same as
   the description.
+- **MOD-032** The README's patch notes and PATCH_NOTES.md both start with the current modDesc version, and the
+  README's patch notes list every version PATCH_NOTES.md lists, newest first.
+- **MOD-033** modhub/README.md gives the current modDesc version in its Version field (`1` `0` `0` `19` style) and
+  the same author as modDesc.
 
 ## The zip
 - **MOD-040** The build's zip is named `FS25_PigBarnWithRobot.zip` (the repository name; build.yml sets no other

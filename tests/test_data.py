@@ -261,7 +261,7 @@ def test_readme():
         return "{:,} l".format(n)
 
     want = {"Price": "{:,}".format(int(STORE.findtext("price"))),
-            "Upkeep": "%s / day" % STORE.findtext("dailyUpkeep"),
+            "Upkeep": "%s / month" % STORE.findtext("dailyUpkeep"),
             "Pigs": "up to {:,}".format(int(HUS.find("animals").get("maxNumAnimals"))),
             "Food": lit(int(HUS.find("food").get("capacity"))), "Straw": lit(cap["STRAW"]),
             "Liquid manure": lit(cap["LIQUIDMANURE"]), "Manure": lit(cap["MANURE"]),
@@ -275,6 +275,25 @@ def test_readme():
     table = re.findall(r"^\| (Silo outside|Grain bin|Protein bin|Root crop bin) \| .+? \| (\d+%) \|$", md, re.M)
     check(dict(table) == shares and [r[0] for r in table] == list(shares),
           "MOD-031 the README hopper table: silo 50%, grain 25%, protein 20%, root crops 5%")
+
+    # MOD-032: the patch notes start with the current version, the README lists every PATCH_NOTES.md version
+    version = MD.findtext("version")
+    readme_versions = re.findall(r"^### (\d+\.\d+\.\d+\.\d+)\s*$", md, re.M)
+    notes_versions = re.findall(r"^## (\d+\.\d+\.\d+\.\d+)\s*$", read("PATCH_NOTES.md"), re.M)
+    check(readme_versions[:1] == [version] and notes_versions[:1] == [version],
+          "MOD-032 the README patch notes and PATCH_NOTES.md start with %s (found %r, %r)"
+          % (version, readme_versions[:1], notes_versions[:1]))
+    key = lambda v: tuple(int(x) for x in v.split("."))
+    check(set(notes_versions) <= set(readme_versions)
+          and readme_versions == sorted(readme_versions, key=key, reverse=True),
+          "MOD-032 the README patch notes list every PATCH_NOTES.md version, newest first (missing %r)"
+          % sorted(set(notes_versions) - set(readme_versions)))
+
+    # MOD-033: modhub/README.md shows the current version and author
+    hub = read("modhub/README.md")
+    want_version = "| Version | %s |" % " ".join("`%s`" % x for x in version.split("."))
+    check(want_version in hub, "MOD-033 modhub/README.md gives the version %s" % version)
+    check("| Author | %s |" % MD.findtext("author") in hub, "MOD-033 modhub/README.md gives the modDesc author")
 
 
 def test_zip():

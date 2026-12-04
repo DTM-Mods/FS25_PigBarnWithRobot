@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <modDesc descVersion="116" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://validation.gdn.giants-software.com/xml/fs25/modDesc.xsd">
     <author>DTM Mods, Fennell</author>
-    <version>1.0.0.18</version>
+    <version>1.0.0.19</version>
     <title>
         <en>Pig Barn With Feeding Robot (GEA)</en>
     </title>
@@ -42,9 +42,9 @@ Base feed silo: 1,000,000 l
 Robot mixer: 30,000 l
 Automatic water supply
 
-Changelog 1.0.0.18:
-- Fixed: the barn's info box and its low supply warnings are now in German too (they were English in every language).
-- Fixed: the barn no longer asks a feeding robot to start when it can't tell whether the robot is parked.]]></en>
+Changelog 1.0.0.19:
+- Fixed: a map whose pig food mixture has no ingredients now logs one warning instead of four.
+- Fixed: when several bins can't show their crops yet, the log names each of them, not only the first.]]></en>
         <de><![CDATA[Kategorie: Tiergehege
 Preis: 800.000 €
 Monatliche Unterhaltskosten: 700 €
@@ -81,9 +81,9 @@ Grundfuttersilo: 1.000.000 l
 Robotermischer: 30.000 l
 Automatische Wasserversorgung
 
-Changelog 1.0.0.18:
-- Behoben: Die Infobox des Stalls und seine Warnungen bei knappem Vorrat gibt es jetzt auch auf Deutsch (sie waren in jeder Sprache englisch).
-- Behoben: Der Stall startet den Fütterungsroboter nicht mehr, wenn er nicht erkennen kann, ob der Roboter geparkt ist.]]></de>
+Changelog 1.0.0.19:
+- Behoben: Eine Karte, deren Schweinefutter-Mischung keine Zutaten hat, schreibt jetzt eine Warnung ins Log statt vier.
+- Behoben: Wenn mehrere Behälter ihre Früchte noch nicht zeigen können, nennt das Log jeden davon, nicht nur den ersten.]]></de>
     </description>
 
     <iconFilename>icon_pigBarnRobot.dds</iconFilename>

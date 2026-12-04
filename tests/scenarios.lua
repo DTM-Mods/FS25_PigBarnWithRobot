@@ -477,8 +477,9 @@ runArea(2, function()
     check(logged("warning", "PigBarnWithRobot: no pig food group contains POTATO, its hopper stays empty"),
         "HOP-004 the missing group is logged")
 
-    -- HOP-005 no mixture
-    for _, case in ipairs({{ingredients = false}, {noFoodSystem = true}, {noPigFood = true}, {nilIngredients = true}}) do
+    -- HOP-009 no mixture, or one without ingredients
+    for _, case in ipairs({{ingredients = false}, {noFoodSystem = true}, {noPigFood = true}, {nilIngredients = true},
+            {ingredients = {}}}) do
         resetWorld(case)
         if case.noPigFood then
             FT.PIGFOOD = nil
@@ -490,7 +491,9 @@ runArea(2, function()
         FT.PIGFOOD = 1
         check(#spec(p).groups == 0
             and logged("warning", "PigBarnWithRobot: the map has no PIGFOOD mixture, the hoppers can't take anything"),
-            "HOP-005 no PIGFOOD mixture: a warning and no hoppers")
+            "HOP-009 no PIGFOOD mixture: a warning and no hoppers")
+        check(countLogged("warning", "no PIGFOOD mixture") == 1 and countLogged("warning", "no pig food group") == 0,
+            "HOP-009 one warning only, no 'no pig food group' warning for each hopper")
     end
     resetWorld({ingredients = false})
     p = placed()
@@ -1580,7 +1583,7 @@ runArea(5, function()
         and p.robot.unloadingSpots[3].fillLevel == 2000,
         "BIN-010 BIN-020 a dedicated server copies the levels but draws nothing, no crop look either")
 
-    -- BIN-012 missing fill plane
+    -- BIN-014 missing fill plane
     resetWorld()
     p = makeBarn({isServer = false, noPlanes = {fillVolumeHay = true, fillVolumeSilage = true}})
     P.onFinalizePlacement(p)
@@ -1589,13 +1592,15 @@ runArea(5, function()
     g[PROTEIN].fillLevel = 100
     P.updateBinVisuals(p, spec(p))
     P.updateBinVisuals(p, spec(p))
-    check(countLogged("warning", "no fill volume found") == 1
+    check(countLogged("warning", "no fill volume found") == 2
+        and countLogged("warning", "no fill volume found in the grain bin") == 1
+        and countLogged("warning", "no fill volume found in the protein bin") == 1
         and logged("warning", "PigBarnWithRobot: no fill volume found in the grain bin, the bins can't show their crops"),
-        "BIN-012 a missing fill plane is logged once per barn")
+        "BIN-014 a missing fill plane is logged once for each bin, naming that bin")
     local base = p.bins.fillVolumeHay.base
     local plane = newNode("late", base, {shape = true, params = {fillTypeId = 0}, visible = false})
     P.updateBinVisuals(p, spec(p))
-    check(g[GRAIN].volumeShape == plane and g[GRAIN].binMode == "manual", "BIN-012 the script looks again next time")
+    check(g[GRAIN].volumeShape == plane and g[GRAIN].binMode == "manual", "BIN-014 the script looks again next time")
 
     -- BIN-013 the silo
     resetWorld()

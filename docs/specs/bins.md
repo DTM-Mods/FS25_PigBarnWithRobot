@@ -17,10 +17,12 @@ robot never feeds from the copied levels (see FEED-007).
   then on.
 - **BIN-011** The barn draws a pile by adding the change in liters to the bin's fill plane over a 3 x 3 m square
   centered on it, when the change is 1 l or more, and hides the fill plane when the bin is empty.
-- **BIN-012** The fill plane is the first child of the bin's fill volume node; when there is none yet the script
-  logs "PigBarnWithRobot: no fill volume found in the <bin>, the bins can't show their crops" once per barn and
-  looks again next time.
+- ~~**BIN-012**~~ Retired in 1.0.0.19, replaced by BIN-014 (the warning came once per barn and named only the first
+  bin without a fill plane).
 - **BIN-013** The silo has no fill volume, so nothing is drawn for it.
+- **BIN-014** The fill plane is the first child of the bin's fill volume node; when there is none yet the script
+  logs "PigBarnWithRobot: no fill volume found in the <bin>, the bins can't show their crops" once for each bin
+  that has none, naming that bin, and looks again next time.
 
 ## Crop look
 - **BIN-020** On a machine that draws, a bin shows the crop last tipped into it: every shape under its fill volume node, and the spot's own

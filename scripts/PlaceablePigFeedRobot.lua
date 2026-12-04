@@ -132,7 +132,7 @@ function PlaceablePigFeedRobot.createGroups()
     local foodSystem = g_currentMission.animalFoodSystem
     local pigFoodIndex = g_fillTypeManager:getFillTypeIndexByName("PIGFOOD")
     local mixture = foodSystem ~= nil and pigFoodIndex ~= nil and foodSystem:getMixtureByFillType(pigFoodIndex) or nil
-    if mixture == nil or mixture.ingredients == nil then
+    if mixture == nil or mixture.ingredients == nil or #mixture.ingredients == 0 then
         Logging.warning(LOG_PREFIX .. "the map has no PIGFOOD mixture, the hoppers can't take anything")
         return groups
     end
@@ -447,9 +447,9 @@ function PlaceablePigFeedRobot.getBinVolume(placeable, spec, group)
         if baseNode ~= nil and getNumOfChildren(baseNode) > 0 then
             group.volumeShape = getChildAt(baseNode, 0)
         else
-            -- not made (yet): look again next time
-            if not spec.binVolumeMissingLogged then
-                spec.binVolumeMissingLogged = true
+            -- not made (yet): look again next time; each bin is logged once
+            if not group.volumeMissingLogged then
+                group.volumeMissingLogged = true
                 Logging.warning(LOG_PREFIX .. "no fill volume found in the %s, the bins can't show their crops", group.hopper.label)
             end
         end

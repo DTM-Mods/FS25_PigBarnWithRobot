@@ -1,5 +1,10 @@
 # Patch notes
 
+## 1.0.0.19
+
+- Fixed: a map whose pig food mixture has no ingredients now logs one warning instead of four.
+- Fixed: when several bins can't show their crops yet, the log names each of them, not only the first.
+
 ## 1.0.0.18
 
 - Fixed: the barn's info box ("Feed alley lasts", "Straw lasts", "Pigs eat", "Productivity", the times left) and the low supply warnings were English in every language; they now come from the mod's texts, in English and German (other languages show the English).
@@ -20,5 +25,6 @@
 - Updated for the current game version: modDesc descVersion 116 (the game build of 2026-10-27; GIANTS TestRunner 0.9.24 accepts only 116).
 
 ## 1.0.0.14
+
 - Meets the GIANTS ModHub checks (TestRunner): textures, icon and modDesc brought up to date.
 - Errors are no longer hidden: they show in the log.

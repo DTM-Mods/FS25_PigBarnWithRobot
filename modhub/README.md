@@ -11,7 +11,7 @@ What to enter in the GIANTS ModHub upload form for this mod. Each text box below
 | Title English | Pig Barn With Feeding Robot (GEA) |
 | Title German | Schweinestall mit Fütterungsroboter (GEA) |
 | Title French | Porcherie avec robot d'alimentation (GEA) |
-| Version | `1` `0` `0` `13` |
+| Version | `1` `0` `0` `19` |
 | Author | DTM Mods, Fennell |
 | Manufacturer | Rudolf Hörmann |
 | Category 1 | Placeable > Animal Pens |
@@ -154,4 +154,4 @@ Approvisionnement en eau automatique
 
 - Screenshots for the upload: [`modhub/screenshots/`](screenshots) (1600x900, unedited in-game shots, `1.jpg` first).
 - Built from base-game content: the barn is GIANTS' Rudolf Hörmann cow barn, and the zip ships an edited copy of the base-game GEA feeding robot model (`placeables/pigFeedRobot.i3d.shapes`, 6.9 MB). ModHub accepts edited base-game assets, but check that the conversion counts as new content and that no unchanged game file is shipped that could be loaded from `$data`.
-- Translations in the mod itself: English only. The title, description and shop texts have no German or French.
+- Translations in the mod itself: the description, the info box and the low supply warnings are in English and German; the title and the shop texts are English only. Nothing is in French.

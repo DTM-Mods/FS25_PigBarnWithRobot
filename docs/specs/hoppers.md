@@ -16,14 +16,16 @@ the robot). The specialization is part of the placeable type `pigHusbandryFeedin
   weights (0 when that sum is 0); its food fill type is the ingredient's first fill type.
 - **HOP-004** A marker crop that no ingredient contains logs the warning "PigBarnWithRobot: no pig food group
   contains <crop>, its hopper stays empty", and that hopper has no group: it takes nothing and isn't listed.
-- **HOP-005** When the map has no PIGFOOD mixture (or no PIGFOOD fill type or no animal food system), the script
-  logs "PigBarnWithRobot: the map has no PIGFOOD mixture, the hoppers can't take anything" and the barn has no
-  hoppers.
+- ~~**HOP-005**~~ Retired in 1.0.0.19, replaced by HOP-009 (a mixture with an empty ingredient list logged four
+  "no pig food group" warnings instead of one).
 - **HOP-006** A group's title is the title of the PIG animal food group holding its first fill type (e.g. "Grain");
   without one, the titles of its crops joined with ", " ("?" for a crop without a title).
 - **HOP-007** A new barn starts with every hopper empty and no crop tipped yet.
 - **HOP-008** The specialization needs the game's feeding robot husbandry (`PlaceableHusbandryFeedingRobot`), and
   replaces the barn's `updateFeeding` and `updateInfo`.
+- **HOP-009** When the map has no PIGFOOD mixture, one without ingredients (no list or an empty one), no PIGFOOD
+  fill type or no animal food system, the script logs "PigBarnWithRobot: the map has no PIGFOOD mixture, the
+  hoppers can't take anything" once and nothing else (no HOP-004 warnings), and the barn has no hoppers.
 
 ## Tipping
 - **HOP-010** A hopper accepts a crop only when it belongs to its group; every tool type (trailer, shovel, ...) may
